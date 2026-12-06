@@ -2,6 +2,12 @@
 
 Newest first. One entry per change set to the site or server.
 
+## 2026-12-06
+- New direction on the homepage: Urbris is now a planner for solo trips to remote places, for time alone to think. Getting there can mix car, motorcycle, plane and hiking. New headline "Find the quiet. Come back safe.", rewritten tagline, eyebrow (Drive · Ride · Fly · Hike · Alone), logo subtitle "Solo remote travel", and Reach / Prepare / Return points in place of Analyze / Verify / Ride. Main button now reads "Plan a solo trip"; weekly link now offers a new remote place each week. Preview card shows a 4-leg trip with a 38 km signal gap, last light and a check-in time. Page title updated.
+- Route Snapshot and Book Page footers no longer use "Let's make roads safer."
+- Removed the "Ride with UrbRis" booking button from the homepage.
+- /learn is now private by obscurity: no links to it from the homepage or /join, and it is marked noindex (meta tag and X-Robots-Tag header) so search engines skip it. The page still works at its direct URL.
+
 ## 2026-11-11
 - New Progress page at /learn#progress. Every answer is now logged by day, test and section (practice on answer, mock on submit). Consistency: day streak, longest streak, active days and PSTAR goal days in the last 30, a 12-month activity calendar, and correct/answered bars for the last 30 days with the 20/day goal line. Performance: accuracy, total answered, best mock, mock score trend per test against its pass mark, and accuracy by section (weakest first). Filter by All / PSTAR / M1 / G1. Hover tooltips on every mark. Earlier PSTAR daily counts carried over. Stored in the browser.
 
