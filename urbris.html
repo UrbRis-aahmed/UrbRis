@@ -9,7 +9,7 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <meta content="no-cache, no-store, must-revalidate" http-equiv="Cache-Control"/>
 <meta content="no-cache" http-equiv="Pragma"/>
-<title>UrbRis — Road Intelligence</title>
+<title>UrbRis — Solo trips to remote places</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#0e1012;--sf:#181a1d;--sf2:#1f2124;--b:rgba(255,255,255,.08);--b2:rgba(255,255,255,.14);--tx:#e8e6e0;--mu:#888680;--ac:#1fa85c;--ac2:#34cc78;--ok:#97c459;--wn:#ef9f27;--er:#f09595;--r:8px}
@@ -269,27 +269,27 @@ body[data-workspace-mode="library"] .main{background:radial-gradient(circle at 7
 <div id="landing">
 <div class="landing-shell">
 <div class="landing-nav">
-<div class="logo brand-lockup">Urb<span>Ris</span><small>ROAD INTELLIGENCE</small></div>
+<div class="logo brand-lockup">Urb<span>Ris</span><small>SOLO REMOTE TRAVEL</small></div>
 <span><a class="landing-text-link" href="/learn" style="margin-right:18px">Learn</a><a class="landing-text-link" href="/join?src=home" style="margin-right:18px;color:var(--ac2)">Join</a><a class="landing-text-link" href="#" onclick="showChangelog(); return false;">Changelog</a></span>
 </div>
 <div class="landing-grid">
 <section class="landing-copy">
-<div class="eyebrow">ROUTE RISK · FIELD VERIFICATION · RIDER INTELLIGENCE</div>
-<h1>Know the road<br/><span>before you ride it.</span></h1>
-<p class="tagline">Turn routes into usable road intelligence. Analyze risk, verify what is actually there, and build a clearer picture of the road ahead.</p>
+<div class="eyebrow">DRIVE · RIDE · FLY · HIKE · ALONE</div>
+<h1>Find the quiet.<br/><span>Come back safe.</span></h1>
+<p class="tagline">Plan a solo trip to a remote place by car, motorcycle, plane and on foot. Every leg is checked for the risks that matter when you're alone: signal gaps, fuel, last light, weather and distance to help. Then you go, and someone knows when to expect you back.</p>
 <div class="landing-actions">
-<button class="launchbtn" onclick="enterApp()">Open route workspace <span aria-hidden="true">→</span></button>
+<button class="launchbtn" onclick="enterApp()">Plan a solo trip <span aria-hidden="true">→</span></button>
 <button class="launchbtn bookbtn" onclick="window.open(BOOKING_URL, '_blank')">Ride with UrbRis</button>
 </div>
-<button class="subscribe-link" onclick="window.open(SUBSCRIBE_URL, '_blank')">Get a new route every week <span aria-hidden="true">↗</span></button>
+<button class="subscribe-link" onclick="window.open(SUBSCRIBE_URL, '_blank')">Get a new remote place every week <span aria-hidden="true">↗</span></button>
 <div class="landing-proof">
-<div><b>Analyze</b><span>Street View + iRAP-style coding</span></div>
-<div><b>Verify</b><span>GoPro, drone and phone field media</span></div>
-<div><b>Ride</b><span>Briefings, conditions and route export</span></div>
+<div><b>Reach</b><span>Drive, ride, fly and hike in one plan</span></div>
+<div><b>Prepare</b><span>Signal, fuel, daylight and weather by leg</span></div>
+<div><b>Return</b><span>A check-in time someone back home holds</span></div>
 </div>
 </section>
-<aside aria-label="UrbRis route intelligence preview" class="landing-visual">
-<div class="preview-top"><span>ROUTE INTELLIGENCE</span><span class="live-dot">FIELD READY</span></div>
+<aside aria-label="UrbRis solo trip preview" class="landing-visual">
+<div class="preview-top"><span>SOLO TRIP PLAN</span><span class="live-dot">CHECK-IN SET</span></div>
 <div class="preview-map">
 <div class="map-gridlines"></div>
 <svg aria-label="Stylized route risk map" role="img" viewbox="0 0 620 410">
@@ -298,13 +298,13 @@ body[data-workspace-mode="library"] .main{background:radial-gradient(circle at 7
 <circle class="route-node start" cx="54" cy="340" r="7"></circle><circle class="route-node end" cx="570" cy="72" r="7"></circle>
 <circle class="risk-pulse" cx="294" cy="231" r="10"></circle><circle class="risk-node" cx="409" cy="150" r="7"></circle>
 </svg>
-<div class="map-label label-a"><span>KM 18.4–24.7</span><b>Elevated workload</b><small>Curve sequence · limited sight distance</small></div>
+<div class="map-label label-a"><span>LEG 3 · HIKE</span><b>No signal for 38 km</b><small>Nearest road 11 km · last light 17:42</small></div>
 </div>
 <div class="preview-stats">
-<div><span>ROUTE</span><b>147 km</b></div>
-<div><span>RISK</span><b>64</b></div>
-<div><span>TECHNICALITY</span><b>78</b></div>
-<div><span>VERIFIED</span><b>62%</b></div>
+<div><span>LEGS</span><b>4</b></div>
+<div><span>NO SIGNAL</span><b>38 km</b></div>
+<div><span>LAST LIGHT</span><b>17:42</b></div>
+<div><span>CHECK-IN</span><b>19:00</b></div>
 </div>
 </aside>
 </div>
@@ -4994,7 +4994,7 @@ function generateSnapshot() {
     + '</div>'
     + (tightest ? '<div class="curve">Tightest curve: <b>' + Math.round(tightest.radius) + 'm radius</b> (' + tightest.cls + ') near km ' + tightest.km.toFixed(1) + '</div>' : '')
     + (qrUrl ? '<div class="ride"><img src="' + qrUrl + '" alt="QR code to this ride"/><div>Scan to ride this route right now - navigation starts from wherever you are.<br><a href="' + mapsUrl + '" target="_blank" rel="noopener">Open in Google Maps</a></div></div>' : '')
-    + '<div class="cta">Get the full route data at <b>UrbRis</b> - "Let\'s make roads safer."</div>'
+    + '<div class="cta">Plan your own solo trip at <b>UrbRis</b></div>'
     + '<button class="pbtn" onclick="window.print()">Save / Print</button>'
     + '</div></div>'
     + '</body></html>';
@@ -5059,7 +5059,7 @@ function generateBookPage() {
     + '</div>'
     + (tightest ? '<div class="curve">Tightest curve: <b>' + Math.round(tightest.radius) + 'm radius</b> (' + tightest.cls + ') near km ' + tightest.km.toFixed(1) + '</div>' : '')
     + '<div class="footer">'
-    + '<div class="tag">"Let\'s make roads safer."<br><b>UrbRis</b></div>'
+    + '<div class="tag">Find the quiet. Come back safe.<br><b>UrbRis</b></div>'
     + (qrUrl ? '<div class="ride"><img src="' + qrUrl + '" alt="QR code to this ride"/><span>Scan to ride this route</span></div>' : '')
     + '</div>'
     + '<button class="pbtn" onclick="window.print()">Save / Print</button>'
