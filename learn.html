@@ -129,6 +129,36 @@ svg.fluid{width:100%;height:auto;display:block}
 .st{height:10px;background:rgba(255,255,255,.06);border-radius:5px;overflow:hidden}.st i{display:block;height:100%;background:var(--ac);border-radius:5px}
 .sv{text-align:right;font-weight:700}.sv span{color:var(--mu);font-weight:500}
 #tip{position:fixed;display:none;pointer-events:none;background:#202a25;border:1px solid var(--b2);color:var(--tx);font-size:12px;line-height:1.5;padding:8px 10px;border-radius:8px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+/* cue cards */
+#cards{display:none}
+.cbanner{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(160deg,var(--sf2),var(--sf));border:1px solid var(--b);border-radius:14px;padding:16px 20px;margin:-20px 0 28px}
+.cbanner .cbt{flex:1;min-width:220px}.cbanner .cbt b{font-size:16px}.cbanner .cbt p{margin:3px 0 0;color:var(--mu);font-size:13px}
+.decks{display:flex;flex-direction:column;gap:8px}
+.deck{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 150px;gap:18px;align-items:center;padding:14px 16px;border:1px solid var(--b);border-radius:12px;background:rgba(255,255,255,.015);cursor:pointer;transition:border-color .15s}
+.deck:hover{border-color:rgba(34,184,102,.45)}
+.deck h4{margin:0;font-size:15px;font-weight:600}.deck .dsub{font-size:12px;color:var(--mu);margin-top:3px}
+.sbar{display:flex;height:8px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.06)}.sbar i{display:block;height:100%}
+.sbar .m{background:var(--ac)}.sbar .l{background:#1c6b40}
+.legend i.m{background:var(--ac)}.legend i.l{background:#1c6b40}.legend i.u{background:rgba(255,255,255,.1)}
+.dact{text-align:right;font-size:12px;color:var(--mu)}.dact b{display:block;font-size:14px;color:var(--ac2)}.dact.done b{color:var(--mu);font-weight:600}
+.ctools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:18px 0 4px;font-size:13px;color:var(--mu)}
+.ccard{min-height:200px}
+.ctag{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:5px;background:rgba(255,255,255,.06);color:var(--mu);margin-left:8px}
+.ctag.new{background:var(--ac-soft);color:var(--ac2)}.ctag.again{background:var(--er-soft);color:var(--er)}
+.reveal{width:100%;margin-top:8px;padding:16px;border:1px dashed var(--b2);border-radius:12px;background:transparent;color:var(--mu);font:500 14px 'Inter',sans-serif;cursor:pointer}.reveal:hover{color:var(--tx);border-color:var(--ac)}
+.choices{list-style:none;padding:0;margin:0 0 16px;display:flex;flex-direction:column;gap:6px}
+.choices li{padding:9px 12px;border:1px solid var(--b);border-radius:8px;font-size:14px;line-height:1.4;color:#cfd6d0}
+.choices li b{color:var(--mu);margin-right:8px}.choices li.right{border-color:var(--ac);background:var(--ac-soft);color:var(--tx)}.choices li.right b{color:var(--ac2)}
+.cback{border-top:1px solid var(--b);margin-top:18px;padding-top:18px}
+.cans{font-size:20px;font-weight:700;line-height:1.4;color:var(--ac2);margin:0 0 10px}
+.cexp{font-size:14px;line-height:1.55;color:#cfd6d0}.cexp .ref{display:block;margin-top:6px;font-size:12px;color:var(--mu)}
+.rates{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+.rate{border:1px solid var(--b2);background:rgba(255,255,255,.02);color:var(--tx);border-radius:10px;padding:12px 8px;font:600 15px 'Inter',sans-serif;cursor:pointer;text-align:center}
+.rate small{display:block;font-size:11px;color:var(--mu);font-weight:500;margin-top:3px}
+.rate:hover{border-color:var(--ac)}.rate.again{color:var(--er)}.rate.again:hover{border-color:var(--er)}.rate.good{border-color:rgba(34,184,102,.5);background:var(--ac-soft);color:var(--ac2)}
+.cdays{display:flex;gap:6px;height:110px}.cday{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.cdc{flex:1;display:flex;align-items:flex-end}.cdc i{display:block;width:100%;border-radius:3px;background:rgba(255,255,255,.1)}.cdc i.on{background:var(--ac)}.cday span{font-size:11px;color:var(--mu);text-align:center;height:13px}
+.kbd{font-size:12px;color:var(--mu);text-align:center;margin-top:12px}
+@media(max-width:600px){.deck{grid-template-columns:1fr auto;gap:10px 14px}.deck .sbar{grid-column:1/-1;order:3}.cbanner{margin-top:-28px}}
 @media(max-width:600px){.sb{grid-template-columns:110px 1fr 70px}}
 @media(max-width:600px){.qtext{font-size:17px}.panel{padding:18px}.wrap{padding:20px 16px 60px}}
 </style>
@@ -137,7 +167,7 @@ svg.fluid{width:100%;height:auto;display:block}
 <div class="wrap">
 <header>
   <a class="logo" href="/">Urb<span>Ris</span><small>LEARN</small></a>
-  <nav><a href="#" onclick="showHome();return false">Tracks</a><a href="#progress" onclick="showProgress();return false">Progress</a><a href="#calc" onclick="showCalc();return false">Flight calculator</a><a href="/">Route tools</a><a href="/join?src=learn" style="color:var(--ac2);font-weight:600">Join free</a></nav>
+  <nav><a href="#" onclick="showHome();return false">Tracks</a><a href="#cards" onclick="showCards();return false">Cue cards</a><a href="#progress" onclick="showProgress();return false">Progress</a><a href="#calc" onclick="showCalc();return false">Flight calculator</a><a href="/">Route tools</a><a href="/join?src=learn" style="color:var(--ac2);font-weight:600">Join free</a></nav>
 </header>
 
 <!-- ============ HOME ============ -->
@@ -146,6 +176,7 @@ svg.fluid{width:100%;height:auto;display:block}
   <h1>Learn to operate.<br><em>One licence at a time.</em></h1>
   <p class="lede">Training for Ontario riders, manual drivers and Canadian student pilots. Start with the written test for each licence, then work up the ladder.</p>
 
+  <div class="cbanner" id="cbanner"></div>
   <div class="tracks">
     <div class="track">
       <div class="eyebrow">Fly</div>
@@ -198,6 +229,12 @@ svg.fluid{width:100%;height:auto;display:block}
 <section id="progress" style="display:none">
   <span class="back" onclick="showHome()">← All tracks</span>
   <div id="progressBody"></div>
+</section>
+
+<!-- ============ CUE CARDS ============ -->
+<section id="cards">
+  <span class="back" onclick="showHome()">← All tracks</span>
+  <div id="cardsBody"></div>
 </section>
 
 <!-- ============ FLIGHT CALCULATOR ============ -->
@@ -846,13 +883,13 @@ function toast(msg){
   clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("on"), 3500);
 }
 
-function showHome(){ $("#progress").style.display="none"; $("#quiz").style.display="none"; $("#calc").style.display="none"; $("#home").style.display="block"; history.replaceState(null,"","/learn"); scrollTo(0,0); }
-function showCalc(){ $("#progress").style.display="none"; $("#quiz").style.display="none"; $("#home").style.display="none"; $("#calc").style.display="block"; history.replaceState(null,"","/learn#calc"); calcAll(); scrollTo(0,0); }
+function showHome(){ hideViews(); $("#home").style.display="block"; cardsBanner(); history.replaceState(null,"","/learn"); scrollTo(0,0); }
+function showCalc(){ hideViews(); $("#calc").style.display="block"; history.replaceState(null,"","/learn#calc"); calcAll(); scrollTo(0,0); }
 function showQuiz(key){
   key = TESTS[key] ? key : "pstar";
   if (TK !== key) chosenTopics = new Set();
   TK = key; T = TESTS[key];
-  $("#home").style.display="none"; $("#calc").style.display="none"; $("#progress").style.display="none"; $("#quiz").style.display="block";
+  hideViews(); $("#quiz").style.display="block";
   $("#disclaimer").innerHTML = T.disclaimer;
   history.replaceState(null,"","/learn#"+key); renderMenu(); scrollTo(0,0);
 }
@@ -1148,7 +1185,7 @@ function logAnswers(test, items){    // items: [{t: section, ok: bool}]
 let PF = "all"; // progress filter
 const TNAME = {pstar: "PSTAR", ppl: "PPL", m1: "M1", g1: "G1"};
 function showProgress(){
-  ["home","quiz","calc"].forEach(id => $("#"+id).style.display = "none");
+  hideViews();
   $("#progress").style.display = "block";
   history.replaceState(null, "", "/learn#progress"); renderProgress(); scrollTo(0,0);
 }
@@ -1294,6 +1331,203 @@ function bindTips(){
     el.addEventListener("mouseleave", () => tip.style.display = "none");
   });
 }
+// ===========================================================================
+// Cue cards. Every question in the PSTAR, PPL and M1/G1 banks becomes a card,
+// grouped by subject. Each day a subject's set is the cards due for review plus
+// up to N new ones (in bank order, so you work through the material).
+// Leitner-style boxes: Again -> back to box 0 (seen again this session, due
+// tomorrow); Got it -> next box; Easy -> skip a box. Box 4+ = mastered.
+// State is stored in this browser.
+// ===========================================================================
+const CARD_KEY = "urbris_cards";        // {cid: {b: box, d: due YYYY-MM-DD, f: first seen, r: last review, n: reviews, l: lapses}}
+const CLOG_KEY = "urbris_cards_log";    // {date: {r: cards reviewed, n: new learned, a: again}}
+const CNEW_KEY = "urbris_cards_newper"; // new cards per subject per day
+const CNEWDAY_KEY = "urbris_cards_newday"; // {day, n: {deckId: count}}
+const IVL = [0, 1, 3, 7, 16, 35];       // days until next review, by box
+const CTRACKS = [
+  {k: "pstar", name: "PSTAR · pre-solo air law", bank: BANK, ref: q => "TP 11919 · Question " + q.id, numbered: true},
+  {k: "ppl", name: "PPL ground school", bank: PPL_BANK, ref: q => "PPAER · " + q.t + (q.r ? " · " + q.r : "")},
+  {k: "mto", name: "Ontario M1 / G1 knowledge test", bank: MTO_SHARED.concat(M1_ONLY, G1_ONLY), ref: q => "Ontario MTO Driver's / Motorcycle Handbook"}
+];
+const DECKS = [];
+CTRACKS.forEach(tr => {
+  const m = new Map();
+  tr.bank.forEach(q => { if (!m.has(q.t)) m.set(q.t, []); m.get(q.t).push(q); });
+  m.forEach((qs, t) => DECKS.push({id: tr.k + ":" + t, tr, t, cards: qs.map(q => ({cid: tr.k + ":" + q.id, q}))}));
+});
+const DECK = Object.fromEntries(DECKS.map(d => [d.id, d]));
+let CS = null; // current card session
+
+function newPer(){ return store.get(CNEW_KEY, 10); }
+function setNewPer(n){ store.set(CNEW_KEY, n); renderCards(); }
+function newToday(id){ const d = store.get(CNEWDAY_KEY, {}); return (d.day === dayStr() && d.n && d.n[id]) || 0; }
+function bumpNew(id){ let d = store.get(CNEWDAY_KEY, {}); if (d.day !== dayStr()) d = {day: dayStr(), n: {}}; d.n[id] = (d.n[id] || 0) + 1; store.set(CNEWDAY_KEY, d); }
+function logC(k){ const lg = store.get(CLOG_KEY, {}), d = dayStr(); lg[d] = lg[d] || {r: 0, n: 0, a: 0}; lg[d][k]++; store.set(CLOG_KEY, lg); }
+function deckStats(dk, st){
+  const today = dayStr(); let seen = 0, mast = 0, due = 0, last = "";
+  dk.cards.forEach(c => { const s = st[c.cid]; if (!s) return; seen++; if (s.b >= 4) mast++; if (s.d <= today) due++; if (s.r > last) last = s.r; });
+  const unseen = dk.cards.length - seen;
+  return {n: dk.cards.length, seen, mast, learn: seen - mast, due, unseen, last, nw: Math.min(unseen, Math.max(0, newPer() - newToday(dk.id)))};
+}
+function cardStreak(){
+  const lg = store.get(CLOG_KEY, {}), d = new Date();
+  if (!(lg[dayStr(d)] && lg[dayStr(d)].r)) d.setDate(d.getDate() - 1);
+  let n = 0; while (lg[dayStr(d)] && lg[dayStr(d)].r){ n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function totalDue(st){ return DECKS.reduce((a, dk) => a + deckStats(dk, st).due, 0); }
+
+function hideViews(){ ["home","quiz","calc","progress","cards"].forEach(id => $("#"+id).style.display = "none"); }
+function showCards(){
+  hideViews(); $("#cards").style.display = "block"; CS = null;
+  history.replaceState(null, "", "/learn#cards"); renderCards(); scrollTo(0,0);
+}
+function cardsBanner(){
+  const el = $("#cbanner"); if (!el) return;
+  const st = store.get(CARD_KEY, {}), due = totalDue(st), seen = Object.keys(st).length, sk = cardStreak();
+  const total = DECKS.reduce((a, d) => a + d.cards.length, 0);
+  el.innerHTML = `<div class="cbt"><b>Daily cue cards</b><p>${seen ? `${due} due today · ${seen}/${total} cards seen${sk ? ` · ${sk}-day streak` : ""}` : `${total} cards across ${DECKS.length} subjects. A short set each day, one subject at a time.`}</p></div>
+    <button class="btn" onclick="showCards()">${seen ? "Open cue cards →" : "Start cue cards →"}</button>`;
+}
+
+function renderCards(){
+  const st = store.get(CARD_KEY, {}), lg = store.get(CLOG_KEY, {}), today = dayStr();
+  const total = DECKS.reduce((a, d) => a + d.cards.length, 0), seen = Object.keys(st).length;
+  const mast = Object.values(st).filter(s => s.b >= 4).length, due = totalDue(st), tl = lg[today] || {r: 0, n: 0};
+  // last 14 days bars
+  const days = [...Array(14)].map((_, i) => dayStr(addDays(new Date(), i - 13)));
+  const mx = Math.max(10, ...days.map(d => (lg[d] && lg[d].r) || 0));
+  const bars = days.map((d, i) => { const v = (lg[d] && lg[d].r) || 0;
+    return `<div class="cday" title="${fmtDay(d)}: ${v} card${v===1?"":"s"}"><div class="cdc"><i class="${v?"on":""}" style="height:${v ? Math.max(6, v/mx*100) : 3}%"></i></div><span>${i === 13 ? "Today" : (i % 2 ? d.slice(8) : "")}</span></div>`; }).join("");
+  const rows = CTRACKS.map(tr => `
+    <div class="ph">${esc(tr.name)}</div>
+    <div class="decks">${DECKS.filter(d => d.tr === tr).map(dk => {
+      const s = deckStats(dk, st), todo = s.due + s.nw;
+      const sub = s.seen ? `${s.seen}/${s.n} seen · ${s.mast} mastered${s.last ? " · last " + fmtDay(s.last) : ""}` : `${s.n} cards · not started`;
+      const act = todo ? `<b>Study ${todo} →</b>${[s.due ? s.due + " due" : "", s.nw ? s.nw + " new" : ""].filter(Boolean).join(" · ")}`
+        : `<b>${s.unseen || s.seen ? "Done today ✓" : ""}</b>${s.unseen ? "More new tomorrow" : "All cards seen"}`;
+      return `<div class="deck" onclick="startDeck('${esc(dk.id).replace(/'/g,"\\'")}')">
+        <div><h4>${esc(dk.t)}</h4><div class="dsub">${sub}</div></div>
+        <div class="sbar" title="${s.mast} mastered · ${s.learn} learning · ${s.unseen} not seen"><i class="m" style="width:${s.mast/s.n*100}%"></i><i class="l" style="width:${s.learn/s.n*100}%"></i></div>
+        <div class="dact${todo ? "" : " done"}">${act}</div></div>`; }).join("")}</div>`).join("");
+  $("#cardsBody").innerHTML = `
+    <div class="eyebrow">Daily · Cue cards</div>
+    <h1 style="font-size:clamp(34px,5vw,48px)">Cue cards</h1>
+    <p class="lede" style="margin-bottom:0">One subject at a time. Each day a subject gives you the cards due for review plus up to ${newPer()} new ones, in order, so you work through the material. Cards you know come back less often. Cards you miss come back tomorrow.</p>
+    <div class="ph">Your progress</div>
+    <div class="tiles">
+      <div class="tile"><div class="tv">${tl.r}</div><div class="tl">Reviewed today</div><div class="ts">${tl.n} new learned</div></div>
+      <div class="tile"><div class="tv">${cardStreak()}</div><div class="tl">Day streak</div><div class="ts">Days in a row with a review</div></div>
+      <div class="tile"><div class="tv">${seen}<span> / ${total}</span></div><div class="tl">Cards seen</div><div class="ts">${Math.round(seen/total*100)}% of all material</div></div>
+      <div class="tile"><div class="tv">${mast}</div><div class="tl">Mastered</div><div class="ts">Next review 16+ days out</div></div>
+    </div>
+    <div class="card pc"><div class="pch">Cards reviewed, last 14 days</div><div class="cdays">${bars}</div></div>
+    <div class="ctools">
+      <button class="btn" ${due ? "" : "disabled"} onclick="startDue()">Review all due (${due})</button>
+      <span style="margin-left:auto">New cards per subject per day</span>
+      ${[5,10,20].map(n => `<button class="chip${newPer()===n?" on":""}" onclick="setNewPer(${n})">${n}</button>`).join("")}
+    </div>
+    <div class="legend" style="margin-top:22px"><span><i class="m"></i>Mastered</span><span><i class="l"></i>Learning</span><span><i class="u"></i>Not seen</span></div>
+    ${rows}
+    <p class="disclaimer">Cards come from the same question banks as the practice tests, so the sources and notes on each test page apply here too. Progress is saved in this browser.</p>`;
+}
+
+function cardItem(dk, c, isNew){ return {cid: c.cid, q: c.q, dk, isNew}; }
+function startDeck(id, extra){
+  const dk = DECK[id], st = store.get(CARD_KEY, {}), today = dayStr();
+  const due = shuffle(dk.cards.filter(c => st[c.cid] && st[c.cid].d <= today)).map(c => cardItem(dk, c, false));
+  const lim = extra ? 10 : Math.max(0, newPer() - newToday(id));
+  const nw = dk.cards.filter(c => !st[c.cid]).slice(0, lim).map(c => cardItem(dk, c, true));
+  beginCards(due.concat(nw), dk.t);
+}
+function startDue(){
+  const st = store.get(CARD_KEY, {}), today = dayStr();
+  beginCards(shuffle(DECKS.flatMap(dk => dk.cards.filter(c => st[c.cid] && st[c.cid].d <= today).map(c => cardItem(dk, c, false)))), "All due reviews");
+}
+function beginCards(q, title){
+  if (!q.length){ renderCards(); return toast("Nothing due here today."); }
+  hideViews(); $("#cards").style.display = "block";
+  CS = {q, i: 0, title, flip: false, peek: false, tally: [0,0,0], done: new Set(), decks: new Set(q.map(x => x.dk.id))};
+  renderCard(); scrollTo(0,0);
+}
+const REFS_OTHERS = /\(\d\)|above|both|none of|neither|all of/i;
+const NEEDS_CHOICES = /which (statement|of the following|one)|\bfollowing\b|_{2,}|true\?$/i;
+function nextLabel(cid, r){
+  const s = store.get(CARD_KEY, {})[cid], b = s ? s.b : 0;
+  if (r === 0) return "again today";
+  const nb = Math.min(5, b + (r === 2 ? 2 : 1)), d = IVL[nb];
+  return d === 1 ? "tomorrow" : d + " days";
+}
+function renderCard(){
+  if (CS.i >= CS.q.length) return finishCards();
+  const it = CS.q[CS.i], q = it.q, tr = it.dk.tr, n = CS.q.length;
+  const lab = k => tr.numbered ? "(" + (k+1) + ")" : "ABCD"[k];
+  const showChoices = CS.peek || NEEDS_CHOICES.test(q.q) || (CS.flip && REFS_OTHERS.test(q.o[q.a]));
+  const choices = `<ul class="choices">${q.o.map((o,k) => `<li class="${CS.flip && k===q.a ? "right" : ""}"><b>${lab(k)}</b>${esc(o)}</li>`).join("")}</ul>`;
+  const tag = it.again ? `<span class="ctag again">Again</span>` : it.isNew ? `<span class="ctag new">New</span>` : `<span class="ctag">Review</span>`;
+  $("#cardsBody").innerHTML = `
+    <div class="panel ccard">
+      <div class="qhead"><span>${esc(CS.title)} · Card ${CS.i+1} of ${n}</span><span>${esc(it.dk.t)}${tag}</span></div>
+      <div class="bar"><i style="width:${CS.i/n*100}%"></i></div>
+      <p class="qtext">${esc(q.q)}</p>${q.pre ? `<ul class="pre">${q.pre.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${showChoices ? choices : (CS.flip ? "" : `<button class="linkbtn" onclick="peekChoices()">Stuck? Show the choices</button>`)}
+      ${CS.flip ? `<div class="cback">
+          <div class="eyebrow" style="margin-bottom:6px">Answer</div>
+          <p class="cans">${esc(q.o[q.a])}</p>
+          <div class="cexp">${q.e ? esc(q.e) : ""}<span class="ref">${esc(tr.ref(q))}</span></div>
+          <div class="rates">
+            <button class="rate again" onclick="rateCard(0)">Again<small>${nextLabel(it.cid,0)}</small></button>
+            <button class="rate good" onclick="rateCard(1)">Got it<small>${nextLabel(it.cid,1)}</small></button>
+            <button class="rate" onclick="rateCard(2)">Easy<small>${nextLabel(it.cid,2)}</small></button>
+          </div>
+          <div class="kbd">Keys: 1 Again · 2 Got it · 3 Easy</div></div>`
+        : `<button class="reveal" onclick="flipCard()">Say the answer to yourself, then tap to check<br><small>or press space</small></button>`}
+      <div class="qnav"><button class="btn ghost" onclick="showCards()">End session</button><span style="font-size:13px;color:var(--mu);align-self:center">${CS.tally[0]+CS.tally[1]+CS.tally[2]} done · ${n-CS.i} left</span></div>
+    </div>`;
+}
+function peekChoices(){ CS.peek = true; renderCard(); }
+function flipCard(){ if (!CS || CS.flip) return; CS.flip = true; renderCard(); }
+function rateCard(r){
+  if (!CS || !CS.flip) return;
+  const it = CS.q[CS.i], st = store.get(CARD_KEY, {}), today = dayStr();
+  let s = st[it.cid];
+  if (!s){ s = {b: 0, f: today, n: 0, l: 0}; bumpNew(it.dk.id); logC("n"); }
+  const first = !CS.done.has(it.cid);
+  s.n++; s.r = today;
+  if (r === 0){ s.b = 0; s.l++; s.d = today; CS.q.splice(Math.min(CS.i + 4, CS.q.length), 0, {...it, isNew: false, again: true}); }
+  else { s.b = Math.min(5, (s.b || 0) + (r === 2 ? 2 : 1)); s.d = dayStr(addDays(new Date(), IVL[s.b])); }
+  st[it.cid] = s; store.set(CARD_KEY, st);
+  if (first){ logC("r"); if (r === 0) logC("a"); CS.tally[r]++; CS.done.add(it.cid); }
+  CS.i++; CS.flip = false; CS.peek = false; renderCard(); scrollTo(0,0);
+}
+function finishCards(){
+  const st = store.get(CARD_KEY, {}), [a, g, e] = CS.tally, tomorrow = dayStr(addDays(new Date(), 1));
+  const ids = [...CS.decks], one = ids.length === 1 ? DECK[ids[0]] : null;
+  const dueTomorrow = ids.reduce((x, id) => x + DECK[id].cards.filter(c => st[c.cid] && st[c.cid].d <= tomorrow).length, 0);
+  const s = one ? deckStats(one, st) : null;
+  CS = null;
+  $("#cardsBody").innerHTML = `
+    <div class="panel">
+      <div class="eyebrow">Set done</div>
+      <div class="score pass">${a+g+e}<span style="font-size:20px;color:var(--mu);font-weight:600"> cards</span></div>
+      <div class="stats"><span>Got it <b>${g}</b></span><span>Easy <b>${e}</b></span><span>Again <b>${a}</b></span><span>Due tomorrow <b>${dueTomorrow}</b></span></div>
+      ${s ? `<div class="ph">${esc(one.t)}</div>
+        <div class="sbar" style="height:12px"><i class="m" style="width:${s.mast/s.n*100}%"></i><i class="l" style="width:${s.learn/s.n*100}%"></i></div>
+        <div class="stats"><span>Seen <b>${s.seen}/${s.n}</b></span><span>Mastered <b>${s.mast}</b></span><span>Not seen yet <b>${s.unseen}</b></span></div>` : ""}
+      <div class="qnav" style="justify-content:flex-start;flex-wrap:wrap">
+        <button class="btn" onclick="showCards()">Back to subjects</button>
+        ${s && s.unseen ? `<button class="btn ghost" onclick="startDeck('${esc(one.id).replace(/'/g,"\\'")}', true)">Learn ${Math.min(10, s.unseen)} more new</button>` : ""}
+      </div>
+    </div>`;
+  scrollTo(0,0);
+}
+document.addEventListener("keydown", e => {
+  if (!CS || $("#cards").style.display === "none" || e.target.matches("input,select,textarea")) return;
+  if ((e.key === " " || e.key === "Enter") && !CS.flip){ e.preventDefault(); flipCard(); }
+  else if (CS.flip && ["1","2","3"].includes(e.key)) rateCard(+e.key - 1);
+});
+cardsBanner();
+if (location.hash === "#cards") showCards();
 if (location.hash === "#progress") showProgress();
 
 else if (TESTS[location.hash.slice(1)]) showQuiz(location.hash.slice(1));
