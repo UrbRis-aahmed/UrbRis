@@ -152,13 +152,15 @@ svg.fluid{width:100%;height:auto;display:block}
 .cback{border-top:1px solid var(--b);margin-top:18px;padding-top:18px}
 .cans{font-size:20px;font-weight:700;line-height:1.4;color:var(--ac2);margin:0 0 10px}
 .cexp{font-size:14px;line-height:1.55;color:#cfd6d0}.cexp .ref{display:block;margin-top:6px;font-size:12px;color:var(--mu)}
+.cfact{font-size:21px;font-weight:600;line-height:1.5;margin:22px 0 10px;color:var(--tx)}
+.rates.two{grid-template-columns:1fr 1.4fr}.rate:disabled{opacity:.45;cursor:default}
 .rates{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
 .rate{border:1px solid var(--b2);background:rgba(255,255,255,.02);color:var(--tx);border-radius:10px;padding:12px 8px;font:600 15px 'Inter',sans-serif;cursor:pointer;text-align:center}
 .rate small{display:block;font-size:11px;color:var(--mu);font-weight:500;margin-top:3px}
 .rate:hover{border-color:var(--ac)}.rate.again{color:var(--er)}.rate.again:hover{border-color:var(--er)}.rate.good{border-color:rgba(34,184,102,.5);background:var(--ac-soft);color:var(--ac2)}
 .cdays{display:flex;gap:6px;height:110px}.cday{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.cdc{flex:1;display:flex;align-items:flex-end}.cdc i{display:block;width:100%;border-radius:3px;background:rgba(255,255,255,.1)}.cdc i.on{background:var(--ac)}.cday span{font-size:11px;color:var(--mu);text-align:center;height:13px}
 .kbd{font-size:12px;color:var(--mu);text-align:center;margin-top:12px}
-@media(max-width:600px){.deck{grid-template-columns:1fr auto;gap:10px 14px}.deck .sbar{grid-column:1/-1;order:3}.cbanner{margin-top:-28px}}
+@media(max-width:600px){.kbd{display:none}.cfact{font-size:19px}.deck{grid-template-columns:1fr auto;gap:10px 14px}.deck .sbar{grid-column:1/-1;order:3}.cbanner{margin-top:-28px}}
 @media(max-width:600px){.sb{grid-template-columns:110px 1fr 70px}}
 @media(max-width:600px){.qtext{font-size:17px}.panel{padding:18px}.wrap{padding:20px 16px 60px}}
 </style>
@@ -1332,13 +1334,212 @@ function bindTips(){
   });
 }
 // ===========================================================================
-// Cue cards. Every question in the PSTAR, PPL and M1/G1 banks becomes a card,
-// grouped by subject. Each day a subject's set is the cards due for review plus
-// up to N new ones (in bank order, so you work through the material).
-// Leitner-style boxes: Again -> back to box 0 (seen again this session, due
-// tomorrow); Got it -> next box; Easy -> skip a box. Box 4+ = mastered.
+// Cue cards: reading cards, not questions. Every item in the PSTAR, PPL and
+// M1/G1 banks becomes one plain statement of the fact (CARD_FACTS, else the
+// item's explanation), grouped by subject. Each day a subject's set is the
+// cards due for re-reading plus up to N new ones, in bank order.
+// Leitner-style boxes: Next -> next box; Read again tomorrow -> box 0, due
+// tomorrow. Box 4+ (next read 16+ days out) = mastered.
 // State is stored in this browser.
 // ===========================================================================
+const CARD_FACTS = {
+"1.01":"Converging at about the same altitude: an aircraft towing objects has the right of way over all power-driven heavier-than-air aircraft.",
+"1.02":"When two aircraft converge at about the same altitude, the one that has the other on its right gives way.",
+"1.03":"Converging at about the same altitude: power-driven heavier-than-air aircraft give way to gliders.",
+"1.04":"Converging at about the same altitude: helicopters give way to gliders.",
+"1.05":"Converging at about the same altitude: gliders give way to balloons.",
+"1.06":"Converging at about the same altitude: aeroplanes towing gliders give way to balloons.",
+"1.07":"Two power-driven heavier-than-air aircraft converging at about the same altitude: the one on the right has the right of way.",
+"1.08":"Head-on or nearly so, with danger of collision: each pilot alters heading to the right.",
+"1.09":"Overtaking an aircraft at your 12 o'clock, at your altitude: alter heading to the right.",
+"1.10":"Two aircraft on approach to land: the higher one gives way.",
+"2.01":"A series of green flashes means return for landing (in flight) and cleared to taxi (on the ground).",
+"2.02":"A steady red light means give way and continue circling (in flight) and stop (on the ground).",
+"2.03":"A series of red flashes means airport unsafe, do not land (in flight) and taxi clear of the landing area in use (on the ground).",
+"2.04":"A steady green light means cleared to land (in flight) and cleared for take-off (on the ground).",
+"2.05":"A flashing white light to an aircraft on the manoeuvring area means return to your starting point on the airport.",
+"2.06":"Blinking runway lights tell vehicles and pedestrians to vacate the runways immediately.",
+"2.07":"Chrome yellow and black stripes on pylons or a roof identify a fur farm.",
+"2.08":"Don't overfly reindeer or caribou below 2,000 ft AGL.",
+"3.01":"On initial contact with Canadian ATC, C-GFLU is spoken as \"Golf Foxtrot Lima Uniform\".",
+"3.02":"On initial contact with Canadian ATC, C-FBSQ is spoken as \"Foxtrot Bravo Sierra Quebec\".",
+"3.03":"After initial contact, a Canadian private aircraft may drop the aircraft type and the first two letters of the registration, if ATS does so first.",
+"3.04":"On initial contact with an ATS unit, give the aircraft type and the last four letters of the registration in phonetics.",
+"3.05":"ATIS exists to relieve frequency congestion.",
+"3.06":"Where ATIS is available, include the ATIS phonetic identifier on first contact with ATC.",
+"3.07":"VFR en route in uncontrolled airspace, monitor 126.7 MHz whenever practicable.",
+"3.08":"En route, keep a listening watch on 121.5 MHz for aircraft in distress whenever possible.",
+"3.09":"The frequency, distance and altitude for MF procedures are published in the CFS.",
+"3.10":"On an MF with no ground station operating, address your broadcasts to aerodrome traffic.",
+"3.12":"Departing VFR where an MF is in use, monitor it until beyond the specified distance or altitude.",
+"3.13":"\"Taxi to the runway in use\" with no hold-short lets you cross taxiways to get there, but crossing any other runway needs a further clearance.",
+"3.14":"Acknowledge \"taxi runway 29, hold short of runway 04\" by reading back your call sign and \"hold short of 04\".",
+"3.15":"Accepting an \"immediate take-off\" means taxiing onto the runway and taking off in one continuous movement.",
+"3.16":"Traffic at \"2 o'clock\" is 60° right of your nose. ATC traffic reports without an altitude mean altitude unknown.",
+"3.17":"\"Cleared to land, turn right at the first intersection\" means land and turn off at the nearest intersection that is safe.",
+"3.18":"Distress (grave or imminent danger, immediate help needed): MAYDAY, MAYDAY, MAYDAY.",
+"3.19":"Urgency (safety concern, no immediate help needed): PAN PAN, PAN PAN, PAN PAN.",
+"3.20":"To cancel a distress message: MAYDAY, ALL STATIONS ×3, then call sign, time, SILENCE FINISHED, OUT.",
+"3.21":"A departing flight normally stays on tower frequency until clear of the Control Zone.",
+"3.22":"Report downwind with other traffic in the circuit and ATC gives your number in the sequence or other instructions.",
+"3.23":"At a controlled airport, acknowledge a landing clearance by transmitting your call sign.",
+"3.24":"An initial call to Timmins FSS starts \"Timmins Radio, this is…\".",
+"3.25":"Flight service specialists provide flight planning service.",
+"3.26":"NOTAMs are available at all FSS.",
+"3.27":"A new or replacing NOTAM without \"APRX\" is valid until the time quoted in it.",
+"3.28":"\"APRX\" in a NOTAM means it stays valid until a cancelling or replacing NOTAM is issued.",
+"3.29":"Readability 3 means readable with difficulty.",
+"4.01":"An airport is a certified aerodrome.",
+"4.02":"A dry Transport Canada windsock standing horizontal shows wind of at least 15 kt.",
+"4.03":"At an uncontrolled airport, vehicles on the movement area need permission from the airport operator.",
+"4.04":"Closed runways and taxiways are marked with a white or yellow X.",
+"4.05":"The west end of an east-west runway is numbered 09 (you take off heading 090°).",
+"4.06":"At controlled airports, stop before crossing taxiway holding position markings from either side unless ATC clears you.",
+"4.07":"With no holding position marked, hold 200 ft from the runway edge before entering an active runway.",
+"4.09":"Except for take-off or landing, don't overfly an aerodrome below 2,000 ft AGL.",
+"5.01":"Carry on board a radio-equipped private aircraft: C of A or flight permit, C of R, crew licences, radio operator's certificate, journey log and proof of liability insurance.",
+"5.02":"Private aircraft flying VFR 25 NM or more from an aerodrome may need specified emergency supplies, depending on season and area.",
+"5.03":"A working landing light is required when carrying passengers at night.",
+"5.04":"Without oxygen and masks, don't fly an unpressurized aircraft above 13,000 ft ASL.",
+"5.05":"Between 10,000 and 13,000 ft ASL, crew need oxygen for any time beyond 30 minutes.",
+"5.06":"Single-engine aircraft taking off from or landing on water: an approved life preserver for each person on board.",
+"5.07":"The international VHF emergency frequency is 121.5 MHz.",
+"5.08":"Take off or land at night only at an aerodrome lit as prescribed by the Minister.",
+"5.09":"Under the CARs, an infant is a passenger under 2 years old.",
+"5.10":"With belts fastened and no child restraint, an infant is held securely in the arms of an adult whose belt is fastened.",
+"5.11":"Day VFR in controlled airspace needs a compass, airspeed indicator, sensitive altimeter and a time piece.",
+"6.01":"Cleared for take-off right after a large aircraft's low approach and overshoot? Decline and tell ATC why (wake turbulence).",
+"6.02":"On an intersection take-off suggested by ATC, the pilot is responsible for making sure the remaining runway is long enough.",
+"6.03":"On an intersection take-off you requested, the pilot is responsible for making sure the remaining runway is long enough.",
+"6.04":"\"Cleared to the circuit\" means join on the downwind leg.",
+"6.05":"A NORDO aircraft crossing an airport for landing information stays at least 500 ft above circuit height.",
+"6.06":"\"Cleared to the circuit\" with a left-hand circuit: without further approval you may turn right to join cross-wind, or partly right to join downwind.",
+"6.07":"Told to continue an approach with no landing clearance yet: request landing clearance.",
+"6.08":"With a low ceiling, fly the circuit in controlled airspace 500 ft below the cloud base, even if a NOTAM gives a higher circuit height.",
+"6.09":"Ceiling 1,000 ft overcast: to stay VFR, join the circuit 500 ft below the cloud base.",
+"6.10":"Circuit height may differ from 1,000 ft AAE because of a straight-in clearance, a special procedures NOTAM, or weather.",
+"6.11":"Asked by ATC to slow down on final: comply, but not below the aircraft's safe minimum manoeuvring speed.",
+"6.12":"Cleared to land but worried about a strong cross-wind: overshoot and request an into-wind runway.",
+"6.13":"Vectored by ATC toward cloud on a VFR flight: staying VFR is still the pilot's responsibility.",
+"6.14":"A radar vector leads toward overcast below you: alter heading as needed to stay VFR and tell ATC.",
+"6.15":"On Special VFR, avoiding obstacles such as a radio mast is the pilot's responsibility.",
+"6.16":"On Special VFR, staying clear of cloud is the pilot's responsibility.",
+"6.17":"If an ATC heading would put you in conflict with traffic, alter heading to avoid it and tell ATC.",
+"6.18":"VFR transponder codes: 1200 at or below 12,500 ft ASL, 1400 above.",
+"6.19":"Use the transponder \"ident\" only when ATC asks.",
+"6.20":"A student pilot permit allows solo PIC for your own training by day only.",
+"6.21":"The PIC complies with CARs light signals and ground markings at all times, provided safety isn't jeopardized.",
+"6.22":"Before any VFR flight, be familiar with all available information appropriate to it.",
+"6.23":"Terminal airspace dimensions and VHF sector frequencies for busy airports are on the VTA chart and in the CFS.",
+"7.01":"Avoiding wake turbulence is solely the pilot's responsibility.",
+"7.02":"In still air, hazardous wake turbulence can persist for two minutes or more.",
+"7.03":"Wingtip vortices drift with the ambient wind, rotate and sink, and exist behind all aeroplanes and helicopters in flight.",
+"7.04":"A heavy aeroplane's vortices can roll a light aircraft out of control, overpower its climb, or damage its structure.",
+"7.05":"For two minutes after a heavy aeroplane passes in cruise, its vortices dissipate very slowly.",
+"7.06":"Landing close behind a heavier aircraft: plan to touch down beyond its touchdown point.",
+"7.08":"All fixed-wing and rotary-wing aircraft produce wake turbulence.",
+"7.09":"A departing large aeroplane's wake begins at rotation.",
+"7.10":"A departing aeroplane's wake is most severe immediately after take-off.",
+"7.11":"Wingtip vortices are not caused by jet wash. They settle below and behind the aircraft and can drift over a parallel runway.",
+"7.12":"Wake is strongest from an aeroplane that is heavy, clean and slow.",
+"7.13":"A helicopter in forward flight makes hazardous vortices similar to wingtip vortices.",
+"7.14":"A helicopter's size and weight directly affect the strength of its vortices.",
+"7.15":"A light cross-wind can hold one vortex over the runway for some time.",
+"8.01":"If you know of a physical disability that might invalidate your licence or its renewal, don't start a flight as crew.",
+"8.02":"Hyperventilation below 8,000 ft: slow your breathing to under 12 breaths a minute.",
+"8.03":"Eardrum damage in flight is most likely during descent.",
+"8.04":"On a rapid descent, clear your ears by swallowing, yawning or opening the mouth wide, or a Valsalva manoeuvre.",
+"8.05":"After SCUBA dives that needed decompression stops, don't fly for 24 hours.",
+"8.06":"Fatigue slows reaction time and causes careless, inattentive errors.",
+"8.07":"After donating blood, don't fly as crew for at least 48 hours.",
+"8.08":"After a general anaesthetic, don't fly as crew until a doctor says it's safe.",
+"8.09":"After a local anaesthetic for extensive dental work, don't fly as crew for 24 hours.",
+"8.10":"Even small amounts of alcohol reduce your tolerance to hypoxia, and it gets worse with altitude.",
+"8.11":"Take no medicine when you plan to fly, except on the advice of an Aviation Medical Examiner.",
+"8.12":"A private pilot's medical, age 40 and over, is valid 24 months in Canada.",
+"8.13":"A private pilot's medical, under age 40, is valid 60 months in Canada.",
+"9.01":"Helicopter day VFR fuel: reach the destination, then 20 minutes at normal cruise.",
+"9.02":"Propeller aeroplane day VFR fuel: reach the destination, then 30 minutes at normal cruise.",
+"9.03":"Without a flight plan, file a flight itinerary for flights going 25 NM or more from the point of origin.",
+"9.04":"After a VFR flight on a flight plan, report your arrival to ATS within 60 minutes.",
+"9.05":"Tell ATC about any deviation from a VFR flight plan as soon as possible.",
+"9.06":"With no SAR time on an itinerary, report to your responsible person as soon as practicable, no later than 24 hours after the last ETA.",
+"9.07":"The \"responsible person\" on a flight itinerary is someone who has agreed to report the aircraft overdue.",
+"9.08":"On a VFR flight plan, file the arrival report by advising an ATS unit.",
+"9.09":"Elapsed time on a VFR flight plan includes stopovers: 1:15 + 0:30 stop + 1:20 = 3:05.",
+"9.10":"With an intermediate stop, enter total elapsed time for all legs plus the stop.",
+"9.11":"Show an intermediate stop by repeating its name and duration in the \"Route\" column.",
+"10.01":"An ATC instruction must be complied with on receipt, provided the aircraft's safety isn't jeopardized.",
+"10.02":"An ATC clearance requires compliance once the PIC accepts it.",
+"10.03":"If you can't fully comply with an accepted clearance, comply as best you can and advise ATC as soon as possible.",
+"10.04":"If an accepted clearance can't be followed, take any immediate action needed and advise ATC as soon as possible.",
+"10.05":"Clearances are based on known traffic only. Following one doesn't relieve you of traffic avoidance.",
+"10.06":"If a clearance is unacceptable, refuse it and tell ATC your intentions.",
+"11.01":"In an emergency, turn the ELT on immediately and leave it on.",
+"11.02":"ELT tests are allowed only in the first 5 minutes of any hour UTC.",
+"11.03":"Before shutdown, check the ELT isn't transmitting by listening on 121.5 MHz.",
+"11.04":"Report accidental ELT activations to the nearest ATS unit.",
+"11.05":"An aircraft left with its engine running and no one on board must have its movement restricted and must not be left unattended.",
+"11.06":"Avoid take-off and landing with a thunderstorm approaching: sudden wind shifts and low-level turbulence can cause loss of control.",
+"11.07":"Isolated thunderstorm near your destination: hold over a known point clear of it until it's well past the aerodrome.",
+"11.08":"Take-off blast danger extends at least 1,200 ft behind a medium jet transport.",
+"11.09":"Ground idle blast danger extends at least 600 ft behind a jumbo jet.",
+"11.10":"Ground idle blast danger extends at least 450 ft behind a medium jet.",
+"11.11":"Ground idle blast danger extends 200 ft behind an executive jet.",
+"11.12":"Expect 45 kt blast 60 ft behind a large turboprop's propellers while it taxis.",
+"11.13":"VDF homing is normally given on a pre-selected tower or FSS frequency.",
+"11.14":"VDF steers help VFR flights in difficulty.",
+"11.15":"On a VDF steer, avoiding traffic and terrain is still your responsibility.",
+"11.16":"With SIRO in progress, expect a clearance to land and hold short of an intersecting runway.",
+"11.17":"Given land and hold short, tell ATC immediately if you can't comply.",
+"12.01":"ADIZ rules normally apply to all aircraft.",
+"12.02":"VFR means flying with visual reference to the surface.",
+"12.03":"A helicopter by day in uncontrolled airspace below 1,000 ft AGL needs at least 1 mile flight visibility.",
+"12.04":"Below 1,000 ft AGL in uncontrolled airspace, stay clear of cloud.",
+"12.05":"Don't drop anything from an aircraft in flight that creates a hazard to people or property.",
+"12.06":"Aerobatics are allowed in Class F advisory airspace with visibility of 3 miles or more.",
+"12.08":"Day in Canada runs from the start of morning civil twilight to the end of evening civil twilight.",
+"12.09":"Night in Canada runs from the end of evening civil twilight to the start of morning civil twilight.",
+"12.10":"Formation flying is allowed only if pre-arranged by the pilots-in-command.",
+"12.11":"Flight through active Class F restricted airspace (CYR) needs permission from the user agency.",
+"12.12":"Non-participating VFR aircraft are encouraged to avoid advisory airspace while it's active (per charts and NOTAM).",
+"12.13":"Helicopters over built-up areas or crowds: high enough to land safely in an emergency, and at least 1,000 ft above the highest obstacle within 500 ft.",
+"12.14":"Over non-populous areas or open water, stay at least 500 ft from any person, vessel, vehicle or structure.",
+"12.15":"In a city or town's built-up area, take off and land only at an airport or military aerodrome (balloons excepted).",
+"12.16":"The Cruising Altitudes Order applies to VFR flight above 3,000 ft AGL.",
+"12.17":"VFR above 3,000 ft AGL on a westerly track (180°–359°M, e.g. 290°): even thousands plus 500 ft.",
+"12.18":"In Southern Domestic Airspace, pick your cruising altitude by magnetic track.",
+"12.19":"On demand, produce your pilot licence or permit for people authorized by the Minister, peace officers and immigration officers.",
+"12.20":"Low Level Airspace is all Canadian Domestic Airspace below 18,000 ft ASL.",
+"12.21":"A Control Zone normally runs from the surface up to 3,000 ft AAE.",
+"13.01":"Controlled airspace is airspace of defined dimensions where an ATC service is provided.",
+"13.02":"VFR in controlled airspace: stay 500 ft vertically and 1 mile horizontally from cloud.",
+"13.03":"VFR minimum flight visibility in a low-level airway is 3 miles.",
+"13.04":"VFR in a Control Zone: stay 500 ft vertically and 1 mile horizontally from cloud.",
+"13.05":"To cross a Class C Control Zone VFR, advise ATC of your intentions and get a clearance.",
+"13.06":"Day Special VFR through a Control Zone, aeroplane with two-way radio: flight and reported ground visibility at least 1 mile.",
+"13.07":"Day Special VFR through a Control Zone, helicopter with two-way radio: flight and reported ground visibility at least ½ mile.",
+"13.08":"Special VFR is flown within a Control Zone.",
+"13.09":"An arriving VFR flight calls the tower before entering the Control Zone.",
+"13.10":"VFR in Class B airspace needs an ATC clearance.",
+"13.11":"Arriving VFR in Class C: make initial contact with the tower before entering the Control Zone.",
+"13.12":"VFR in a Class C Terminal Control Area: establish and keep radio contact with the appropriate ATC unit.",
+"14.01":"The main goal of an aviation safety investigation is to prevent recurrence.",
+"14.02":"Accident reporting procedures are in the A.I.P. Canada.",
+"14.03":"After an accident, report the particulars to the TSB as soon as possible by the quickest means available.",
+"14.04":"Report to the TSB when someone is seriously or fatally injured by an aircraft, the aircraft has major damage, or it is missing or inaccessible.",
+"14.05":"After an accident with serious injury or death, the aircraft may be moved without approval only to rescue survivors, avoid danger to people or property, or prevent destruction by fire.",
+"14.06":"The TSB treats a missing aircraft as a reportable aviation accident.",
+"AL16":"Below 10,000 ft ASL, the maximum speed is 250 KIAS unless authorized.",
+"AL29":"Always read back ATC hold-short instructions in full.",
+"NV03":"True to magnetic: subtract easterly variation. 230°T with 12°E variation is 218°M.",
+"NV07":"Groundspeed from time and distance: 24 NM in 12 minutes is 2 NM a minute, or 120 kt.",
+"NV08":"Leg time = distance ÷ groundspeed: 150 NM at 100 kt takes 1 h 30 min.",
+"NV18":"Eastern Standard Time is UTC−5, so 1500Z is 1000 EST (1100 EDT in summer).",
+"MT04":"Cumulus base ≈ temperature–dew point spread × 400 ft. 15°C and 11°C gives about 1,600 ft AGL.",
+"GK13":"The four strokes of a piston engine are intake, compression, power, exhaust (suck, squeeze, bang, blow).",
+"R20":"Dim your high beams within 60 m behind another vehicle (and within 150 m of oncoming traffic).",
+};
 const CARD_KEY = "urbris_cards";        // {cid: {b: box, d: due YYYY-MM-DD, f: first seen, r: last review, n: reviews, l: lapses}}
 const CLOG_KEY = "urbris_cards_log";    // {date: {r: cards reviewed, n: new learned, a: again}}
 const CNEW_KEY = "urbris_cards_newper"; // new cards per subject per day
@@ -1386,7 +1587,7 @@ function cardsBanner(){
   const el = $("#cbanner"); if (!el) return;
   const st = store.get(CARD_KEY, {}), due = totalDue(st), seen = Object.keys(st).length, sk = cardStreak();
   const total = DECKS.reduce((a, d) => a + d.cards.length, 0);
-  el.innerHTML = `<div class="cbt"><b>Daily cue cards</b><p>${seen ? `${due} due today · ${seen}/${total} cards seen${sk ? ` · ${sk}-day streak` : ""}` : `${total} cards across ${DECKS.length} subjects. A short set each day, one subject at a time.`}</p></div>
+  el.innerHTML = `<div class="cbt"><b>Daily cue cards</b><p>${seen ? `${due} due today · ${seen}/${total} cards read${sk ? ` · ${sk}-day streak` : ""}` : `${total} cards across ${DECKS.length} subjects. A short set each day, one subject at a time.`}</p></div>
     <button class="btn" onclick="showCards()">${seen ? "Open cue cards →" : "Start cue cards →"}</button>`;
 }
 
@@ -1403,33 +1604,33 @@ function renderCards(){
     <div class="ph">${esc(tr.name)}</div>
     <div class="decks">${DECKS.filter(d => d.tr === tr).map(dk => {
       const s = deckStats(dk, st), todo = s.due + s.nw;
-      const sub = s.seen ? `${s.seen}/${s.n} seen · ${s.mast} mastered${s.last ? " · last " + fmtDay(s.last) : ""}` : `${s.n} cards · not started`;
-      const act = todo ? `<b>Study ${todo} →</b>${[s.due ? s.due + " due" : "", s.nw ? s.nw + " new" : ""].filter(Boolean).join(" · ")}`
+      const sub = s.seen ? `${s.seen}/${s.n} read · ${s.mast} mastered${s.last ? " · last " + fmtDay(s.last) : ""}` : `${s.n} cards · not started`;
+      const act = todo ? `<b>Read ${todo} →</b>${[s.due ? s.due + " due" : "", s.nw ? s.nw + " new" : ""].filter(Boolean).join(" · ")}`
         : `<b>${s.unseen || s.seen ? "Done today ✓" : ""}</b>${s.unseen ? "More new tomorrow" : "All cards seen"}`;
       return `<div class="deck" onclick="startDeck('${esc(dk.id).replace(/'/g,"\\'")}')">
         <div><h4>${esc(dk.t)}</h4><div class="dsub">${sub}</div></div>
-        <div class="sbar" title="${s.mast} mastered · ${s.learn} learning · ${s.unseen} not seen"><i class="m" style="width:${s.mast/s.n*100}%"></i><i class="l" style="width:${s.learn/s.n*100}%"></i></div>
+        <div class="sbar" title="${s.mast} mastered · ${s.learn} learning · ${s.unseen} not read"><i class="m" style="width:${s.mast/s.n*100}%"></i><i class="l" style="width:${s.learn/s.n*100}%"></i></div>
         <div class="dact${todo ? "" : " done"}">${act}</div></div>`; }).join("")}</div>`).join("");
   $("#cardsBody").innerHTML = `
     <div class="eyebrow">Daily · Cue cards</div>
     <h1 style="font-size:clamp(34px,5vw,48px)">Cue cards</h1>
-    <p class="lede" style="margin-bottom:0">One subject at a time. Each day a subject gives you the cards due for review plus up to ${newPer()} new ones, in order, so you work through the material. Cards you know come back less often. Cards you miss come back tomorrow.</p>
+    <p class="lede" style="margin-bottom:0">One subject at a time. Each card states one fact to read, no questions. Each day a subject gives you the cards due for re-reading plus up to ${newPer()} new ones, in order, so you work through the material. Each card comes back less often as you keep reading it. Tap “Read again tomorrow” for anything you want to keep close.</p>
     <div class="ph">Your progress</div>
     <div class="tiles">
-      <div class="tile"><div class="tv">${tl.r}</div><div class="tl">Reviewed today</div><div class="ts">${tl.n} new learned</div></div>
-      <div class="tile"><div class="tv">${cardStreak()}</div><div class="tl">Day streak</div><div class="ts">Days in a row with a review</div></div>
-      <div class="tile"><div class="tv">${seen}<span> / ${total}</span></div><div class="tl">Cards seen</div><div class="ts">${Math.round(seen/total*100)}% of all material</div></div>
-      <div class="tile"><div class="tv">${mast}</div><div class="tl">Mastered</div><div class="ts">Next review 16+ days out</div></div>
+      <div class="tile"><div class="tv">${tl.r}</div><div class="tl">Read today</div><div class="ts">${tl.n} new</div></div>
+      <div class="tile"><div class="tv">${cardStreak()}</div><div class="tl">Day streak</div><div class="ts">Days in a row with reading</div></div>
+      <div class="tile"><div class="tv">${seen}<span> / ${total}</span></div><div class="tl">Cards read</div><div class="ts">${Math.round(seen/total*100)}% of all material</div></div>
+      <div class="tile"><div class="tv">${mast}</div><div class="tl">Mastered</div><div class="ts">Next read 16+ days out</div></div>
     </div>
-    <div class="card pc"><div class="pch">Cards reviewed, last 14 days</div><div class="cdays">${bars}</div></div>
+    <div class="card pc"><div class="pch">Cards read, last 14 days</div><div class="cdays">${bars}</div></div>
     <div class="ctools">
-      <button class="btn" ${due ? "" : "disabled"} onclick="startDue()">Review all due (${due})</button>
+      <button class="btn" ${due ? "" : "disabled"} onclick="startDue()">Re-read all due (${due})</button>
       <span style="margin-left:auto">New cards per subject per day</span>
       ${[5,10,20].map(n => `<button class="chip${newPer()===n?" on":""}" onclick="setNewPer(${n})">${n}</button>`).join("")}
     </div>
-    <div class="legend" style="margin-top:22px"><span><i class="m"></i>Mastered</span><span><i class="l"></i>Learning</span><span><i class="u"></i>Not seen</span></div>
+    <div class="legend" style="margin-top:22px"><span><i class="m"></i>Mastered</span><span><i class="l"></i>Learning</span><span><i class="u"></i>Not read</span></div>
     ${rows}
-    <p class="disclaimer">Cards come from the same question banks as the practice tests, so the sources and notes on each test page apply here too. Progress is saved in this browser.</p>`;
+    <p class="disclaimer">Each card restates one practice-test item as a fact, so the sources and notes on each test page apply here too. Progress is saved in this browser.</p>`;
 }
 
 function cardItem(dk, c, isNew){ return {cid: c.cid, q: c.q, dk, isNew}; }
@@ -1442,66 +1643,54 @@ function startDeck(id, extra){
 }
 function startDue(){
   const st = store.get(CARD_KEY, {}), today = dayStr();
-  beginCards(shuffle(DECKS.flatMap(dk => dk.cards.filter(c => st[c.cid] && st[c.cid].d <= today).map(c => cardItem(dk, c, false)))), "All due reviews");
+  beginCards(shuffle(DECKS.flatMap(dk => dk.cards.filter(c => st[c.cid] && st[c.cid].d <= today).map(c => cardItem(dk, c, false)))), "All due cards");
 }
 function beginCards(q, title){
   if (!q.length){ renderCards(); return toast("Nothing due here today."); }
   hideViews(); $("#cards").style.display = "block";
-  CS = {q, i: 0, title, flip: false, peek: false, tally: [0,0,0], done: new Set(), decks: new Set(q.map(x => x.dk.id))};
+  CS = {q, i: 0, title, tally: [0,0], done: new Set(), decks: new Set(q.map(x => x.dk.id))};
   renderCard(); scrollTo(0,0);
 }
-const REFS_OTHERS = /\(\d\)|above|both|none of|neither|all of/i;
-const NEEDS_CHOICES = /which (statement|of the following|one)|\bfollowing\b|_{2,}|true\?$/i;
-function nextLabel(cid, r){
-  const s = store.get(CARD_KEY, {})[cid], b = s ? s.b : 0;
-  if (r === 0) return "again today";
-  const nb = Math.min(5, b + (r === 2 ? 2 : 1)), d = IVL[nb];
-  return d === 1 ? "tomorrow" : d + " days";
-}
+function cardFact(q){ return CARD_FACTS[q.id] || q.e || (q.q + " " + q.o[q.a]); }
 function renderCard(){
   if (CS.i >= CS.q.length) return finishCards();
-  const it = CS.q[CS.i], q = it.q, tr = it.dk.tr, n = CS.q.length;
-  const lab = k => tr.numbered ? "(" + (k+1) + ")" : "ABCD"[k];
-  const showChoices = CS.peek || NEEDS_CHOICES.test(q.q) || (CS.flip && REFS_OTHERS.test(q.o[q.a]));
-  const choices = `<ul class="choices">${q.o.map((o,k) => `<li class="${CS.flip && k===q.a ? "right" : ""}"><b>${lab(k)}</b>${esc(o)}</li>`).join("")}</ul>`;
-  const tag = it.again ? `<span class="ctag again">Again</span>` : it.isNew ? `<span class="ctag new">New</span>` : `<span class="ctag">Review</span>`;
+  const it = CS.q[CS.i], q = it.q, tr = it.dk.tr, n = CS.q.length, again = CS.done.has(it.cid);
+  const tag = it.isNew ? `<span class="ctag new">New</span>` : `<span class="ctag">Re-read</span>`;
   $("#cardsBody").innerHTML = `
     <div class="panel ccard">
       <div class="qhead"><span>${esc(CS.title)} · Card ${CS.i+1} of ${n}</span><span>${esc(it.dk.t)}${tag}</span></div>
       <div class="bar"><i style="width:${CS.i/n*100}%"></i></div>
-      <p class="qtext">${esc(q.q)}</p>${q.pre ? `<ul class="pre">${q.pre.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-      ${showChoices ? choices : (CS.flip ? "" : `<button class="linkbtn" onclick="peekChoices()">Stuck? Show the choices</button>`)}
-      ${CS.flip ? `<div class="cback">
-          <div class="eyebrow" style="margin-bottom:6px">Answer</div>
-          <p class="cans">${esc(q.o[q.a])}</p>
-          <div class="cexp">${q.e ? esc(q.e) : ""}<span class="ref">${esc(tr.ref(q))}</span></div>
-          <div class="rates">
-            <button class="rate again" onclick="rateCard(0)">Again<small>${nextLabel(it.cid,0)}</small></button>
-            <button class="rate good" onclick="rateCard(1)">Got it<small>${nextLabel(it.cid,1)}</small></button>
-            <button class="rate" onclick="rateCard(2)">Easy<small>${nextLabel(it.cid,2)}</small></button>
-          </div>
-          <div class="kbd">Keys: 1 Again · 2 Got it · 3 Easy</div></div>`
-        : `<button class="reveal" onclick="flipCard()">Say the answer to yourself, then tap to check<br><small>or press space</small></button>`}
-      <div class="qnav"><button class="btn ghost" onclick="showCards()">End session</button><span style="font-size:13px;color:var(--mu);align-self:center">${CS.tally[0]+CS.tally[1]+CS.tally[2]} done · ${n-CS.i} left</span></div>
+      <p class="cfact">${esc(cardFact(q))}</p>
+      <div class="cexp"><span class="ref">${esc(tr.ref(q))}</span></div>
+      <div class="rates two">
+        <button class="rate again" onclick="rateCard(0)" ${again ? "disabled" : ""}>Read again tomorrow<small>${again ? "already set" : "keep it close"}</small></button>
+        <button class="rate good" onclick="rateCard(1)">Next →<small>${again ? "back to where you were" : "back in " + nextLabel(it.cid)}</small></button>
+      </div>
+      <div class="kbd">Keys: space or → next · ← previous · 1 read again tomorrow</div>
+      <div class="qnav"><button class="btn ghost" onclick="${CS.i ? "prevCard()" : "showCards()"}">${CS.i ? "← Previous" : "End session"}</button><span style="font-size:13px;color:var(--mu);align-self:center">${CS.done.size} read · ${n-CS.i} left</span></div>
     </div>`;
 }
-function peekChoices(){ CS.peek = true; renderCard(); }
-function flipCard(){ if (!CS || CS.flip) return; CS.flip = true; renderCard(); }
+function nextLabel(cid){
+  const s = store.get(CARD_KEY, {})[cid], d = IVL[Math.min(5, (s ? s.b : 0) + 1)];
+  return d === 1 ? "1 day" : d + " days";
+}
+function prevCard(){ if (!CS || !CS.i) return; CS.i--; renderCard(); scrollTo(0,0); }
 function rateCard(r){
-  if (!CS || !CS.flip) return;
-  const it = CS.q[CS.i], st = store.get(CARD_KEY, {}), today = dayStr();
+  if (!CS) return;
+  const it = CS.q[CS.i];
+  if (CS.done.has(it.cid)){ CS.i++; renderCard(); return scrollTo(0,0); } // revisited via Previous: just move on
+  const st = store.get(CARD_KEY, {}), today = dayStr();
   let s = st[it.cid];
   if (!s){ s = {b: 0, f: today, n: 0, l: 0}; bumpNew(it.dk.id); logC("n"); }
-  const first = !CS.done.has(it.cid);
   s.n++; s.r = today;
-  if (r === 0){ s.b = 0; s.l++; s.d = today; CS.q.splice(Math.min(CS.i + 4, CS.q.length), 0, {...it, isNew: false, again: true}); }
-  else { s.b = Math.min(5, (s.b || 0) + (r === 2 ? 2 : 1)); s.d = dayStr(addDays(new Date(), IVL[s.b])); }
+  if (r === 0){ s.b = 0; s.l++; s.d = dayStr(addDays(new Date(), 1)); }
+  else { s.b = Math.min(5, (s.b || 0) + 1); s.d = dayStr(addDays(new Date(), IVL[s.b])); }
   st[it.cid] = s; store.set(CARD_KEY, st);
-  if (first){ logC("r"); if (r === 0) logC("a"); CS.tally[r]++; CS.done.add(it.cid); }
-  CS.i++; CS.flip = false; CS.peek = false; renderCard(); scrollTo(0,0);
+  logC("r"); if (r === 0) logC("a"); CS.tally[r]++; CS.done.add(it.cid);
+  CS.i++; renderCard(); scrollTo(0,0);
 }
 function finishCards(){
-  const st = store.get(CARD_KEY, {}), [a, g, e] = CS.tally, tomorrow = dayStr(addDays(new Date(), 1));
+  const st = store.get(CARD_KEY, {}), [a, g] = CS.tally, tomorrow = dayStr(addDays(new Date(), 1));
   const ids = [...CS.decks], one = ids.length === 1 ? DECK[ids[0]] : null;
   const dueTomorrow = ids.reduce((x, id) => x + DECK[id].cards.filter(c => st[c.cid] && st[c.cid].d <= tomorrow).length, 0);
   const s = one ? deckStats(one, st) : null;
@@ -1509,22 +1698,23 @@ function finishCards(){
   $("#cardsBody").innerHTML = `
     <div class="panel">
       <div class="eyebrow">Set done</div>
-      <div class="score pass">${a+g+e}<span style="font-size:20px;color:var(--mu);font-weight:600"> cards</span></div>
-      <div class="stats"><span>Got it <b>${g}</b></span><span>Easy <b>${e}</b></span><span>Again <b>${a}</b></span><span>Due tomorrow <b>${dueTomorrow}</b></span></div>
+      <div class="score pass">${a+g}<span style="font-size:20px;color:var(--mu);font-weight:600"> cards read</span></div>
+      <div class="stats"><span>Read again tomorrow <b>${a}</b></span><span>Due tomorrow <b>${dueTomorrow}</b></span></div>
       ${s ? `<div class="ph">${esc(one.t)}</div>
         <div class="sbar" style="height:12px"><i class="m" style="width:${s.mast/s.n*100}%"></i><i class="l" style="width:${s.learn/s.n*100}%"></i></div>
-        <div class="stats"><span>Seen <b>${s.seen}/${s.n}</b></span><span>Mastered <b>${s.mast}</b></span><span>Not seen yet <b>${s.unseen}</b></span></div>` : ""}
+        <div class="stats"><span>Read <b>${s.seen}/${s.n}</b></span><span>Mastered <b>${s.mast}</b></span><span>Not read yet <b>${s.unseen}</b></span></div>` : ""}
       <div class="qnav" style="justify-content:flex-start;flex-wrap:wrap">
         <button class="btn" onclick="showCards()">Back to subjects</button>
-        ${s && s.unseen ? `<button class="btn ghost" onclick="startDeck('${esc(one.id).replace(/'/g,"\\'")}', true)">Learn ${Math.min(10, s.unseen)} more new</button>` : ""}
+        ${s && s.unseen ? `<button class="btn ghost" onclick="startDeck('${esc(one.id).replace(/'/g,"\\'")}', true)">Read ${Math.min(10, s.unseen)} more</button>` : ""}
       </div>
     </div>`;
   scrollTo(0,0);
 }
 document.addEventListener("keydown", e => {
   if (!CS || $("#cards").style.display === "none" || e.target.matches("input,select,textarea")) return;
-  if ((e.key === " " || e.key === "Enter") && !CS.flip){ e.preventDefault(); flipCard(); }
-  else if (CS.flip && ["1","2","3"].includes(e.key)) rateCard(+e.key - 1);
+  if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight"){ e.preventDefault(); rateCard(1); }
+  else if (e.key === "ArrowLeft") prevCard();
+  else if (e.key === "1" && !CS.done.has(CS.q[CS.i].cid)) rateCard(0);
 });
 cardsBanner();
 if (location.hash === "#cards") showCards();
