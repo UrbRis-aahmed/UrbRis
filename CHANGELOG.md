@@ -2,6 +2,9 @@
 
 Newest first. One entry per change set to the site or server.
 
+## 2026-12-09
+- /learn is public again: Learn link back in the homepage nav and on /join, and the noindex tag and header are removed.
+
 ## 2026-12-06
 - Headline shortened to "Find the quiet." (dropped "Come back safe."), on the homepage and the Book Page footer.
 - New direction on the homepage: Urbris is now a planner for solo trips to remote places, for time alone to think. Getting there can mix car, motorcycle, plane and hiking. New headline "Find the quiet. Come back safe.", rewritten tagline, eyebrow (Drive · Ride · Fly · Hike · Alone), logo subtitle "Solo remote travel", and Reach / Prepare / Return points in place of Analyze / Verify / Ride. Main button now reads "Plan a solo trip"; weekly link now offers a new remote place each week. Preview card shows a 4-leg trip with a 38 km signal gap, last light and a check-in time. Page title updated.
