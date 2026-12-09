@@ -3,6 +3,7 @@
 Newest first. One entry per change set to the site or server.
 
 ## 2026-12-09
+- PPL ground school is live on /learn (/learn#ppl), built on the same engine as PSTAR. 140 original questions written from the CARs and TC AIM across the four PPAER subjects: air law (30), navigation (30), meteorology (38) and general knowledge (42), each with an explanation and a CARs reference where one applies. The mock exam is 100 questions weighted like the real PPAER (20/20/30/30) and only passes at 60% overall and 60% in every subject; anything else shows as a partial pass with a per-subject breakdown. Section practice, retry-missed, a 20-correct daily goal and streak, and PPL now appears in the Progress page filters. The PPL rung on the Private pilot track is marked Live, with its own start button.
 - /learn is public again: Learn link back in the homepage nav and on /join, and the noindex tag and header are removed.
 
 ## 2026-12-06
