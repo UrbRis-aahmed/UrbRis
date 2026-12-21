@@ -3,6 +3,7 @@ import json, urllib.request, urllib.error, urllib.parse, webbrowser, os, sys, cs
 from datetime import datetime, timezone
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from concurrent.futures import ThreadPoolExecutor
+import hikes
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 CELL_CSV = os.path.join(BASE, "cell_towers.csv")
@@ -1997,6 +1998,26 @@ class H(BaseHTTPRequestHandler):
         except Exception as e:
             self._json({"error": "Local import failed: " + str(e)}, code=500)
 
+    def _hikes_ready(self):
+        """Hike tracks can show where someone lives, so unlike saved routes nothing
+        here is readable without the key."""
+        if not os.environ.get("HIKE_SYNC_KEY"):
+            self._json({"error": "HIKE_SYNC_KEY is not set on the server"}, code=503)
+        elif not hikes.key_ok(self.headers.get("X-Hike-Key")):
+            self._json({"error": "Wrong or missing hike key"}, code=403)
+        elif not supabase_configured():
+            self._json({"error": "Supabase not configured"}, code=503)
+        else:
+            return True
+        return False
+
+    def _hikes_error(self, e):
+        detail = e.read().decode("utf-8", "ignore")[:300] if isinstance(e, urllib.error.HTTPError) else str(e)
+        print("  [hikes] error:", detail)
+        if "hikes" in detail and ("PGRST205" in detail or "does not exist" in detail):
+            detail = "The hikes table has not been created yet (see hikes_setup/README.md)"
+        self._json({"error": detail}, code=502)
+
     def log_message(self, fmt, *args):
         print(" ", args[0], self.path)
     def _json(self, obj, code=200):
@@ -2014,6 +2035,26 @@ class H(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+            return
+        if self.path in ("/hikes", "/hikes/") or self.path.startswith("/hikes?"):
+            with open(os.path.join(BASE, "hikes.html"), "rb") as f:
+                body = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-Robots-Tag", "noindex")
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if self.path == "/hikes/data" or self.path.startswith("/hikes/data?"):
+            if not self._hikes_ready():
+                return
+            hid = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("id", [""])[0]
+            try:
+                out = hikes.get_hike(hid, supabase_request) if hid else hikes.list_hikes(supabase_request)
+                self._json(out if out else {"error": "Hike not found"}, code=200 if out else 404)
+            except Exception as e:
+                self._hikes_error(e)
             return
         if self.path == "/members/count":
             try:
@@ -2241,6 +2282,19 @@ class H(BaseHTTPRequestHandler):
             except json.JSONDecodeError as e:
                 self._json({"error": "Request body was not valid JSON: " + str(e)}, code=400)
                 return
+        if self.path in ("/hikes/frames", "/hikes/clip"):
+            if not self._hikes_ready():
+                return
+            try:
+                if self.path == "/hikes/frames":
+                    self._json(hikes.handle_frames(data, self._upload_to_storage))
+                else:
+                    self._json(hikes.handle_clip(data, supabase_request))
+            except (ValueError, KeyError, TypeError, AttributeError) as e:
+                self._json({"error": "Bad clip data: " + str(e)}, code=400)
+            except Exception as e:
+                self._hikes_error(e)
+            return
         if self.path == "/join":
             ip = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
             if join_rate_limited(ip):

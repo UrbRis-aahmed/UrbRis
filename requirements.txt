@@ -1,0 +1,2 @@
+imageio-ffmpeg==0.6.0   # still frames for /hikes; the rest of the server is standard library
+tzdata

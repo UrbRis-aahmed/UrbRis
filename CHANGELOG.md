@@ -2,6 +2,9 @@
 
 Newest first. One entry per change set to the site or server.
 
+## 2026-12-21
+- New private /hikes page. GoPro clips put in the Google Drive folder "Urbris Hikes" become hikes on their own: a Google Apps Script (hikes_setup/drive_watch.gs) checks every 10 minutes, reads only the GPS track and a few still frames from each clip, and sends those to Urbris. The videos stay in Drive. Clips within 3 hours of each other form one hike, with recorded distance, climb, an elevation profile, stills pinned to the trail, dashed lines where the camera was off, and GPX download. Needs a `hikes` table and `HIKE_SYNC_KEY`; steps in hikes_setup/README.md.
+
 ## 2026-12-09
 - RIBO Level 1 practice on /learn (/learn#ribo), a new Insure track on the Learn home. 128 original questions from the RIB Act, Regulation 991, RIBO by-laws, the Insurance Act, OAP 1 and OPCFs, and standard home and commercial wordings: general insurance (32), automobile (32, including the July 1, 2026 accident benefit reforms and OPCF 49), habitational (30), commercial (25) and travel (9). Mock exam is 100 questions split like the real exam (25/25/25/20/5) with a 75% overall pass and a per-section breakdown. Section practice, retry-missed, 20-correct daily goal, RIBO filter on the Progress page, and five RIBO decks in cue cards. Tests with no per-subject minimum now word their pass rule correctly.
 - Cue cards are now reading cards, not questions. Each of the 415 cards states one fact in plain words: hand-written statements for all 187 PSTAR items, and the explanation text for PPL and M1/G1 items (rewritten where it was too terse to stand alone). No flip or answer choices. Two actions per card: "Next" (comes back in 1, 3, 7, 16 then 35 days) or "Read again tomorrow". "← Previous" re-reads the last card. Labels changed from reviewed/seen to read. Existing progress carries over.
